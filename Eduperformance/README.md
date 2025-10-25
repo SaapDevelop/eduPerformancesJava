@@ -1,25 +1,44 @@
+# 📚 Online Tutoring System – Backend (Hexagonal Architecture)
 
-# 🎓 Academic Management System – Spring Boot (CRUD + REST API + MVC + H2)
+## ✅ Overview
+This project implements the backend services for an **online tutoring system**.  
+It allows the management of **Students**, **Professors**, **Courses**, and **Enrollments**, using a **Hexagonal (Ports & Adapters)** architecture in **Java Spring Boot**.
 
-Bienvenido al **Academic Management System**, un proyecto educativo desarrollado con Spring Boot para gestionar entidades académicas como estudiantes, profesores, cursos, tareas, matrículas y calificaciones.  
-Este proyecto demuestra fundamentos sólidos de **POO**, arquitectura limpia, REST API y buenas prácticas backend.
-
----
-
-## 🚀 Objetivos del Proyecto
-
-✅ Modelado de objetos reales (POO)  
-✅ CRUD completo para 6 entidades  
-✅ API REST funcional  
-✅ Patrón MVC  
-✅ Base de datos H2  
-✅ Pruebas con Postman  
-✅ Arquitectura mantenible
+The goal is to expose clean domain logic while keeping the infrastructure (HTTP, DB, persistence) decoupled.
 
 ---
 
-## 🧱 Arquitectura del Proyecto
+## 🎯 Core Objectives
+- Register and manage **students**.
+- Register and manage **professors**.
+- Create **courses** and associate them with professors.
+- Enroll students into courses.
+- Retrieve data about these entities using REST endpoints.
 
+---
+
+## 🧱 Architecture
+This project follows **Hexagonal (Onion) Architecture**:
+
+```
+domain
+ ├─ model (entities)
+ ├─ gateway (interfaces/repositories)
+ └─ usecases (business rules)
+
+infrastructure
+ ├─ controller (REST entry points)
+ ├─ configuration (beans/wiring)
+ └─ repository (Spring Data adapters)
+```
+
+✅ The **domain** remains framework-agnostic.  
+✅ The **use cases** implement application logic.  
+✅ Controllers & repositories act as **adapters**.
+
+---
+
+## 🗂️ Project Structure
 ```
 src
  └── main
@@ -31,143 +50,209 @@ src
          └── AcademicApplication.java
 ```
 
-### 📦 Models (POO)
-- 👤 Student
-- 👨‍🏫 Teacher
-- 📚 Course
-- 📝 Task
-- 🧾 Enrollment
-- 🎯 Grade
+---
+
+## 🧠 Domain Models
+### Student
+- ID
+- Name
+- Email
+
+### Professor
+- ID
+- Name
+- Email
+- Expertise
+
+### Course
+- ID
+- Name
+- Professor ID
+
+### Enrollment
+- ID
+- Student ID
+- Course ID
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+## 🧾 Implemented Use Cases (6)
 
-| Tecnología | Propósito |
-|------------|-----------|
-| ☕ Java 17 | Lenguaje |
-| 🌱 Spring Boot | Backend |
-| 🔌 Spring Web | API REST |
-| 🗄️ H2 Database | BD embebida |
-| 📦 Maven | Dependencias |
-| 📬 Postman | Pruebas |
+### ✔ CreateStudentUseCase
+Creates a new student and stores valid data.
+
+### ✔ GetStudentUseCase
+Returns a student by ID.
+
+### ✔ CreateProfessorUseCase
+Registers a professor with expertise.
+
+### ✔ CreateCourseUseCase
+Creates a course and links it to an existing professor.
+
+### ✔ EnrollStudentUseCase
+Enrolls a student into a course.
+
+### ✔ GetEnrollmentUseCase
+Retrieves an enrollment record by ID.
+
+Each use case:
+- contains business validation
+- is wired through Spring configuration
+- depends on domain gateways
 
 ---
 
-## ⚙️ Instalación y Ejecución
+## 🌐 REST Endpoints (examples)
 
-### ✅ 1. Clonar repositorio
-```bash
-git clone <ruta-del-repositorio>
-cd academic-management
+### Students
+POST `/student`  
+GET  `/student/{id}`
+
+### Professors
+POST `/professor`
+
+### Courses
+POST `/course`
+
+### Enrollment
+POST `/enrollment`  
+GET  `/enrollment/{id}`
+
+> For POST requests, ensure **JSON body + Content-Type: application/json**.
+
+---
+
+## 🛢️ Persistence
+Uses **H2 in-memory database**.
+
+✅ Automatically created when the app runs  
+✅ Visible at:
+
+```
+http://localhost:8080/h2-console
 ```
 
-### ✅ 2. Ejecutar con Maven
-```bash
-mvn spring-boot:run
+Default JDBC (from ZIP):
+```
+jdbc:h2:mem:testdb
 ```
 
-### ✅ 3. Abrir servidor
-🌍 `http://localhost:8080`
-
-### ✅ 4. H2 Database Console
-💻 `http://localhost:8080/h2-console`
-
-**Credenciales:**
-- JDBC URL: `jdbc:h2:mem:testdb`
-- Usuario: `sa`
-- Password: *(vacía)*
-
----
-
-## 🧠 Flujo de Datos
-
-```mermaid
-sequenceDiagram
-Client ->> Controller: HTTP Request (JSON)
-Controller ->> UseCase: Procesar datos
-UseCase ->> Repository: Consultar/Guardar
-Repository ->> Database: Persistencia
-UseCase ->> Controller: Respuesta procesada
-Controller ->> Client: JSON Response
+Driver:
+```
+org.h2.Driver
 ```
 
-Demuestra:
-- Encapsulación 🔐
-- Abstracción 🎭
-- Modularidad 🧩
-- Responsabilidad única 🧠
+Dialect:
+```
+org.hibernate.dialect.H2Dialect
+```
+
+User:
+```
+sa
+```
+Password:
+```
+<empty>
+```
 
 ---
 
-## 🔁 Endpoints REST Principales
+## 🧪 Testing with Postman
+Create a POST request:
 
-### 👤 Students
-| Método | Endpoint | Acción |
-|--------|----------|--------|
-| GET | `/students` | Listar |
-| POST | `/students` | Crear |
-| GET | `/students/{id}` | Detalle |
-| PUT | `/students/{id}` | Actualizar |
-| DELETE | `/students/{id}` | Eliminar |
+Headers:
+```
+Content-Type: application/json
+```
 
-*(Similar para Teacher, Course, Task, etc.)*
-
----
-
-## 📬 Pruebas con Postman
-
-### Crear estudiante
-📌 `POST http://localhost:8080/students`
-
-Body (JSON):
+Body example:
 ```json
 {
-  "name":"Carlos Lopez",
-  "email":"carlos@example.com"
+  "name": "Algorithms",
+  "professorId": "prof-1"
 }
 ```
 
-### Test opcional (pestaña Tests)
-```js
-let body = pm.response.json();
-pm.environment.set("studentId", body.id);
-pm.test("student created", () => pm.response.to.have.status(200));
+If you get:
+```
+415 Unsupported Media Type
+```
+→ You forgot `Content-Type: application/json`.
+
+---
+
+## 🚀 Running the Project
+Requirements:
+- Java 17+
+- Maven
+
+### Build:
+```
+mvn clean install
 ```
 
----
-
-## 🗃️ Base de Datos H2
-
-🧠 La BD es **in-memory**
-- Perfecta para pruebas
-- Se reinicia al cerrar la app
-- Fácil de usar para demos
-
----
-
-## 🇺🇸 English Summary
-
-This project demonstrates:
-- CRUD REST operations
-- Clean architecture
-- H2 database integration
-- Use case driven logic
-- Spring Boot REST controllers
-
-Run:
-```bash
+### Run:
+```
 mvn spring-boot:run
 ```
 
+Server defaults to:
+```
+http://localhost:8080
+```
+
 ---
 
-## 📜 Licencia
-Uso académico y demostrativo.
+## 💡 Notable Characteristics
+- Clean separation of responsibilities
+- Testable domain logic
+- Framework-independent core
+- Flexible adapters
+- Easy future expansion
 
 ---
 
-## 🙌 Autor
-Creado para fines educativos y de presentación ante docentes.
+## 🗄️ Database Reset
+Because H2 runs in memory:
 
+- when you stop the application → data disappears
+- each launch starts fresh
 
+---
+
+## 🔮 Possible Extensions (Optional)
+(Not implemented yet, purely suggestions)
+
+- authentication
+- grades or assignments
+- reporting
+- pagination
+
+---
+
+## 👤 Author
+Created by a student for academic purposes.
+
+---
+
+## 📄 License
+This project is intended for educational use.
+
+---
+
+## 🧾 Instructor Presentation Notes
+Highlight:
+- Hexagonal decoupling benefits
+- Business logic stored in use cases
+- Domain integrity
+- Reusable ports (gateways)
+
+---
+
+## ✅ Status
+✅ Core functionality working  
+✅ Tested via Postman  
+✅ H2 database accessible  
+✅ Domain rules enforced

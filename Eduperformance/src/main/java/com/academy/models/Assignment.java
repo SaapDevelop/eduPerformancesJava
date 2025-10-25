@@ -1,10 +1,8 @@
 package com.academy.models;  
-// 📦 Paquete que agrupa las clases del modelo (representan tablas en la BD)
-
 
 // ====== IMPORTS ======
 import jakarta.persistence.*;      // ⚙️ Anotaciones JPA para el mapeo a la base de datos
-import java.time.LocalDate;        // 📅 Tipo de dato para manejar fechas sin hora
+import java.time.LocalDate;        
 
 
 // ====== ENTIDAD (Entity) ======
@@ -14,12 +12,11 @@ public class Assignment {
 
     // ====== CAMPOS / COLUMNAS ======
     @Id                        // 🔑 Marca el campo como la clave primaria (Primary Key)
-    private String id;          // 🪪 Identificador único de la tarea
-
-    private String courseId;    // 📘 ID del curso al que pertenece la tarea
-    private String title;       // 🏷️ Título de la tarea
-    private String description; // 📝 Descripción de la tarea
-    private LocalDate dueDate;  // ⏰ Fecha límite de entrega
+    private String id;          
+    private String courseId;    
+    private String title;       
+    private String description; 
+    private LocalDate dueDate;  
 
     // ====== CONSTRUCTORES ======
     public Assignment() {}  
